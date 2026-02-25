@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Crowd Modeling Command Center</title>
+    <style>
+        :root { --danger: #e74c3c; --warning: #f39c12; --safe: #27ae60; --dark: #2c3e50; }
+        body { font-family: 'Segoe UI', sans-serif; background: #ecf0f1; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        
+        /* Navigation Styles */
+        .nav-bar { margin-bottom: 25px; display: flex; gap: 10px; }
+        .nav-btn { padding: 12px 24px; font-weight: bold; cursor: pointer; border: none; border-radius: 8px; background: var(--dark); color: white; transition: 0.3s; }
+        .nav-btn:hover { background: #34495e; transform: translateY(-2px); }
+        .nav-btn.active { background: #3498db; box-shadow: 0 4px 10px rgba(52, 152, 219, 0.4); }
+
+        /* Dashboard Layout */
+        .container { display: grid; grid-template-columns: 1fr 350px; gap: 20px; max-width: 1100px; width: 100%; }
+        .calc-card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); display: none; }
+        .calc-card.active { display: block; animation: fadeIn 0.5s; }
+        
+        /* Input & UI Elements */
+        label { display: block; margin-top: 15px; font-weight: 600; color: var(--dark); }
+        input { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        .action-btn { width: 100%; padding: 15px; margin-top: 20px; background: var(--safe); color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        
+        /* Results & Cautions */
+        .results-box { margin-top: 20px; padding: 15px; background: #f8f9fa; border-left: 5px solid #3498db; border-radius: 4px; }
+        .caution-panel { margin-top: 20px; padding: 15px; border-radius: 8px; font-size: 0.9em; line-height: 1.5; }
+        .risk-high { background: #fee; border: 1px solid #fcc; color: #c00; }
+        .risk-med { background: #fff4e6; border: 1px solid #ffe8cc; color: #d9480f; }
+        
+        .sidebar { background: var(--dark); color: white; padding: 25px; border-radius: 15px; height: fit-content; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <h2>3D Crowd Modeling & Disaster Prevention</h2>
+    
+    <div class="nav-bar">
+        <button class="nav-btn active" onclick="showSection('rect', this)">Rectangular Stand</button>
+        <button class="nav-btn" onclick="showSection('oval', this)">Oval Stadium</button>
+        <button class="nav-btn" onclick="showSection('rally', this)">Open Land Rally</button>
+    </div>
+
+    <div class="container">
+        <main>
+            <div id="rect" class="calc-card active">
+                <h3>Rectangular Stand Modeling</h3>
+                <label>Length (meters):</label> <input type="number" id="length" value="50">
+                <label>Width (meters):</label> <input type="number" id="width" value="20">
+                <label>Height (meters):</label> <input type="number" id="height" value="10">
+                <label>Avg. Weight (kg):</label> <input type="number" id="weight" value="70">
+                
+                <button class="action-btn" onclick="calculateLoad()">RUN SAFETY ANALYSIS</button>
+                
+                <div id="results" class="results-box">
+                    <p>Total People: <span id="people-count">0</span></p>
+                    <p>Total Structural Load: <span id="total-load">0</span> kg</p>
+                    <p>Risk Status: <span id="rect-risk" style="font-weight:bold;">Normal</span></p>
+                </div>
+
+                <div class="caution-panel risk-high">
+                    <strong>Precautions & Cautions:</strong>
+                    <ul>
+                        <li><b>Structural:</b> Monitor stairwells; density spikes at height (z).</li>
+                        <li><b>Prevention:</b> Keep vomitories clear of temporary seating.</li>
+                        <li><b>Caution:</b> Avoid synchronized jumping near structural limits.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="oval" class="calc-card">
+                <h3>Oval Stadium Modeling</h3>
+                <label>Semi-Major Axis (a):</label> <input type="number" id="axis-a" value="50">
+                <label>Semi-Minor Axis (b):</label> <input type="number" id="axis-b" value="30">
+                <label>Stand Height (H):</label> <input type="number" id="oval-height" value="10">
+                <label>Avg. Weight (kg):</label> <input type="number" id="oval-weight" value="70">
+                
+                <button class="action-btn" onclick="calculateOvalLoad()">RUN SAFETY ANALYSIS</button>
+                
+            
+
+                <div id="oval-results" class="results-box">
+                    <p>Total People: <span id="oval-people">0</span></p>
+                    <p>Total Load: <span id="oval-total-load">0</span> kg</p>
+                    <p>Risk Status: <span id="oval-risk" style="font-weight:bold;">Normal</span></p>
+                </div>
+
+                <div class="caution-panel risk-med">
+                    <strong>Precautions & Cautions:</strong>
+                    <ul>
+                        <li><b>Flow:</b> Curved perimeters create "corner pockets"; smooth the barrier angles.</li>
+                        <li><b>Prevention:</b> Use staggered entry times for elliptical sectors.</li>
+                        <li><b>Caution:</b> Assign extra marshals to high-curvature arc zones.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="rally" class="calc-card">
+                <h3>Open Land Rally Modeling</h3>
+                <label>Rally Radius (m):</label> <input type="number" id="radius" value="100">
+                <label>Crowd Spread (Degrees):</label> <input type="number" id="angle" value="180">
+                <label>Avg. Crowd Height (z):</label> <input type="number" id="rally-height" value="2">
+                
+                <button class="action-btn" onclick="calculateRallyLoad()">RUN SAFETY ANALYSIS</button>
+                
+                <div id="rally-results" class="results-box">
+                    <p>Estimated People: <span id="rally-people">0</span></p>
+                    <p>Risk Status: <span id="risk-status" style="font-weight:bold;">Normal</span></p>
+                </div>
+
+                <div class="caution-panel" style="background: #eafaf1; border: 1px solid #d4efdf; color: #1d8348;">
+                    <strong>Precautions & Cautions:</strong>
+                    <ul>
+                        <li><b>Prevention:</b> Use radial exit paths (spokes) to avoid bottlenecking.</li>
+                        <li><b>Caution:</b> Maintain a 5m "sterile zone" in front of the stage.</li>
+                        <li><b>Precaution:</b> Use barricade "slices" to break up large masses.</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+
+        <aside class="sidebar">
+            <h3>Math Foundation</h3>
+            <p>Calculates population based on density function:</p>
+            <code style="color: #3498db; font-size: 1.2em;">ρ(z) = 2 + 0.5z</code>
+            <p>This integral accounts for vertical stacking and increased pressure at higher elevations.</p>
+            <hr>
+            <h3>General Precaution</h3>
+            <p>If density exceeds <b>4 people/m²</b>, the risk of "Crowd Collapse" becomes critical. Always ensure emergency lighting covers the total 3D volume.</p>
+        </aside>
+    </div>
+
+    <script>
+        function showSection(id, btn) {
+            document.querySelectorAll('.calc-card').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        // 1. Rectangular Logic
+        // 1. RECTANGULAR Logic with Status
+        function calculateLoad() {
+            const L = parseFloat(document.getElementById('length').value);
+            const W = parseFloat(document.getElementById('width').value);
+            const H = parseFloat(document.getElementById('height').value);
+            const avgWeight = parseFloat(document.getElementById('weight').value);
+            
+            const totalPeople = L * W * (2 * H + 0.25 * Math.pow(H, 2));
+            const density = totalPeople / (L * W);
+            
+            // Update Load and Count
+            document.getElementById('people-count').innerText = Math.round(totalPeople).toLocaleString();
+            document.getElementById('total-load').innerText = Math.round(totalPeople * avgWeight).toLocaleString();
+            
+            // Update Risk Status
+            const status = document.getElementById('rect-risk');
+            if (density > 4) {
+                status.innerText = "CRITICAL";
+                status.style.color = "red";
+            } else if (density > 2) {
+                status.innerText = "MODERATE";
+                status.style.color = "orange";
+            } else {
+                status.innerText = "NORMAL";
+                status.style.color = "green";
+            }
+        }
+
+        // 2. OVAL Logic with Status
+        function calculateOvalLoad() {
+            const a = parseFloat(document.getElementById('axis-a').value);
+            const b = parseFloat(document.getElementById('axis-b').value);
+            const H = parseFloat(document.getElementById('oval-height').value);
+            const avgWeight = parseFloat(document.getElementById('oval-weight').value);
+            
+            const area = Math.PI * a * b;
+            const totalPeople = area * (2 * H + 0.25 * Math.pow(H, 2));
+            const density = totalPeople / area;
+
+            document.getElementById('oval-people').innerText = Math.floor(totalPeople).toLocaleString();
+            document.getElementById('oval-total-load').innerText = Math.round(totalPeople * avgWeight).toLocaleString();
+
+            // Update Risk Status
+            const status = document.getElementById('oval-risk');
+            if (density > 4) {
+                status.innerText = "CRITICAL";
+                status.style.color = "red";
+            } else if (density > 2) {
+                status.innerText = "MODERATE";
+                status.style.color = "orange";
+            } else {
+                status.innerText = "NORMAL";
+                status.style.color = "green";
+            }
+        }
+        // 3. Rally Logic
+        function calculateRallyLoad() {
+            const R = parseFloat(document.getElementById('radius').value);
+            const angle = parseFloat(document.getElementById('angle').value);
+            const H = parseFloat(document.getElementById('rally-height').value);
+            const radians = (angle * Math.PI) / 180;
+            const area = 0.5 * Math.pow(R, 2) * radians;
+            const totalPeople = area * (2 * H + 0.25 * Math.pow(H, 2));
+            const density = totalPeople / area;
+            
+            let risk = "Low";
+            let color = "green";
+            if (density > 2 && density <= 4) { risk = "Moderate"; color = "orange"; }
+            else if (density > 4) { risk = "CRITICAL"; color = "red"; }
+
+            document.getElementById('rally-people').innerText = Math.floor(totalPeople).toLocaleString();
+            const rs = document.getElementById('risk-status');
+            rs.innerText = risk;
+            rs.style.color = color;
+        }
+    </script>
+</body>
+</html>
